@@ -25,7 +25,7 @@ jobs:
             plutil -extract "$key" raw "$app/Info.plist"
           done
           exe=$(plutil -extract CFBundleExecutable raw "$app/Info.plist")
-          lipo -verify_arch arm64 "$app/$exe"
+          lipo "$app/$exe" -verify_arch arm64
           zip -qry LiveReceiver.ipa Payload
           unzip -tq LiveReceiver.ipa
           shasum -a 256 LiveReceiver.ipa
