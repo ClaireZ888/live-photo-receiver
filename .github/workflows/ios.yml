@@ -1,0 +1,37 @@
+name: 编译实况接收器
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 构建 iPhone 版本并检查配对权限
+        run: |
+          set -euo pipefail
+          command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet -project 生产台实况接收器.xcodeproj -scheme 生产台实况接收器 -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir Payload
+          cp -R "$RUNNER_TEMP/build/Build/Products/Release-iphoneos/生产台实况接收器.app" Payload/LiveReceiver.app
+          app=Payload/LiveReceiver.app
+          plutil -lint "$app/Info.plist"
+          test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw "$app/Info.plist")" = jie-live-photo
+          for key in NSLocalNetworkUsageDescription NSPhotoLibraryAddUsageDescription; do
+            plutil -extract "$key" raw "$app/Info.plist"
+          done
+          exe=$(plutil -extract CFBundleExecutable raw "$app/Info.plist")
+          lipo -verify_arch arm64 "$app/$exe"
+          zip -qry LiveReceiver.ipa Payload
+          unzip -tq LiveReceiver.ipa
+          shasum -a 256 LiveReceiver.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiveReceiver
+          path: LiveReceiver.ipa
+          retention-days: 1
+          if-no-files-found: error

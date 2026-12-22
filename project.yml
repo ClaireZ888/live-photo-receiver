@@ -1,0 +1,27 @@
+name: 生产台实况接收器
+targets:
+  生产台实况接收器:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [接收器.swift]
+    scheme:
+      gatherCoverageData: false
+    settings:
+      PRODUCT_MODULE_NAME: LiveReceiver
+      CURRENT_PROJECT_VERSION: 1
+      MARKETING_VERSION: "1.0"
+      PRODUCT_BUNDLE_IDENTIFIER: local.studio.LiveReceiver
+      SWIFT_VERSION: "5.0"
+      TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: local.studio.LiveReceiver
+            CFBundleURLSchemes: [jie-live-photo]
+        NSPhotoLibraryAddUsageDescription: 将选中的封面和视频配对保存为一张实况照片。
+        NSLocalNetworkUsageDescription: 读取扫码指定的生产台素材和文案。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
